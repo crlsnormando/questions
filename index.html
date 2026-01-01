@@ -3,8 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Admin - Swipe Study</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Swipe Study Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <script src="questions.js"></script>
 
@@ -12,329 +13,571 @@
         body {
             font-family: 'Segoe UI', sans-serif;
             background: #0f172a;
-            color: #e2e8f0;
+            color: white;
+            margin: 0;
+            overflow: hidden;
+            touch-action: none;
+            height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
-            margin: 0;
-            min-height: 100vh;
-            box-sizing: border-box;
+            justify-content: center;
         }
 
-        .container {
-            background: #1e293b;
-            padding: 30px;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 900px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-            border: 1px solid #334155;
-            margin-bottom: 40px;
-        }
-
-        h1,
-        h2 {
-            margin-top: 0;
-            color: #38bdf8;
+        /* --- MENU --- */
+        #menu-screen {
             text-align: center;
+            z-index: 100;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
         }
 
-        h2 {
-            border-top: 1px solid #334155;
-            padding-top: 20px;
-            margin-top: 30px;
-            font-size: 1.2rem;
-            color: #94a3b8;
+        h1 {
+            margin-bottom: 40px;
+            color: #38bdf8;
+            font-size: 2.5rem;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
         }
 
-        label {
+        .menu-btn {
             display: block;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-weight: bold;
-            color: #94a3b8;
-        }
-
-        textarea,
-        input,
-        select {
             width: 100%;
-            background: #0f172a;
-            border: 1px solid #334155;
-            color: white;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 1rem;
-            box-sizing: border-box;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .row {
-            display: flex;
-            gap: 10px;
-        }
-
-        .col {
-            flex: 1;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 20px;
-            padding: 15px;
+            padding: 20px;
+            margin: 15px 0;
             border: none;
-            border-radius: 8px;
+            border-radius: 16px;
+            font-size: 1.2rem;
             font-weight: bold;
             cursor: pointer;
-            font-size: 1rem;
-            transition: 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
         }
 
-        .btn-add {
-            background: #38bdf8;
-            color: #0f172a;
-        }
-
-        .btn-add:hover {
-            background: #0ea5e9;
-        }
-
-        .btn-copy {
-            background: #22c55e;
+        .btn-review {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
             color: white;
+        }
+
+        .btn-game {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- JOGO --- */
+        #game-interface {
             display: none;
-            margin-top: 10px;
-        }
-
-        #output-container {
-            margin-top: 30px;
-            background: #0b1120;
-            padding: 15px;
-            border-radius: 8px;
-            display: none;
-            border: 1px dashed #334155;
-        }
-
-        #result-code {
-            font-family: 'Courier New', monospace;
-            color: #4ade80;
-            font-size: 0.9rem;
-            word-break: break-all;
-        }
-
-        /* ESTILOS DA TABELA */
-        .table-wrapper {
-            overflow-x: auto;
-            margin-top: 20px;
-        }
-
-        table {
+            position: relative;
             width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
 
-        th,
-        td {
-            text-align: left;
-            padding: 12px;
-            border-bottom: 1px solid #334155;
+        #game-container {
+            position: relative;
+            width: 85vw;
+            height: 55vh;
+            max-width: 380px;
         }
 
-        th {
-            color: #94a3b8;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.75rem;
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #1e293b;
+            border: 3px solid #334155;
+            border-radius: 24px;
+            /* Mudança: Flexbox column para organizar topo/meio/fim */
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s ease-out, background-color 0.3s;
+            box-sizing: border-box;
+            z-index: 10;
         }
 
-        tr:hover {
-            background: #263346;
+        /* NOVOS ESTILOS INTERNOS DO CARD */
+        .card-header {
+            height: 15%;
+            display: flex;
+            justify-content: center;
+            align-items: start;
         }
-
-        .badge {
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: bold;
-        }
-
-        .bg-new {
-            background: #475569;
-            color: white;
-        }
-
-        .bg-ok {
-            background: #059669;
-            color: white;
-        }
-
-        /* Verde */
-        .bg-late {
-            background: #dc2626;
-            color: white;
-        }
-
-        /* Vermelho */
 
         .subject-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
             color: #38bdf8;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            height: 70%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .card-footer {
+            height: 15%;
+            display: flex;
+            justify-content: center;
+            align-items: end;
             font-size: 0.8rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .stats-box {
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #334155;
+            padding-top: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        .stat-value {
+            color: #94a3b8;
+        }
+
+        /* Resto dos estilos */
+        .instruction {
+            margin-top: 40px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.75rem;
+            display: flex;
+            gap: 20px;
+        }
+
+        .feedback {
+            position: absolute;
+            top: 10%;
+            font-weight: 800;
+            font-size: 2.5rem;
+            opacity: 0;
+            transition: 0.2s;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn-exit {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .stats-text {
+            font-size: 0.9rem;
+            color: #94a3b8;
             font-weight: bold;
-            background: rgba(56, 189, 248, 0.1);
-            padding: 2px 6px;
-            border-radius: 4px;
+        }
+
+        .mode-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            display: none;
+            text-align: center;
+            color: #94a3b8;
+            z-index: 50;
+        }
+
+        .empty-state h2 {
+            color: #2ecc71;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            50% {
+                transform: translateX(10px);
+            }
+
+            75% {
+                transform: translateX(-10px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .success-glow {
+            animation: glow 0.4s ease-out;
+        }
+
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 0px #2ecc71;
+            }
+
+            50% {
+                box-shadow: 0 0 40px #2ecc71;
+                border-color: #2ecc71;
+            }
+
+            100% {
+                box-shadow: 0 0 0px #2ecc71;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <div class="container">
-        <h1>Criador de Perguntas</h1>
+    <div id="menu-screen">
+        <h1>Swipe Study</h1>
+        <button class="menu-btn btn-review" onclick="startMode('review')">
+            🧠 Modo Revisão
+            <div style="font-size:0.8rem; font-weight:normal; opacity:0.8; margin-top:5px">Repetição Espaçada</div>
+        </button>
+        <button class="menu-btn btn-game" onclick="startMode('game')">
+            🔥 Modo Sobrevivência
+            <div style="font-size:0.8rem; font-weight:normal; opacity:0.8; margin-top:5px">15 acertos sem errar</div>
+        </button>
+    </div>
 
-        <div class="row">
-            <div class="col" style="flex: 2;">
-                <label>Matéria / Assunto:</label>
-                <input type="text" id="qSubject" placeholder="Ex: Direito Administrativo">
-            </div>
-            <div class="col">
-                <label>Resposta:</label>
-                <select id="qAnswer">
-                    <option value="true">Verdadeiro</option>
-                    <option value="false">Falso</option>
-                </select>
-            </div>
+    <div id="game-interface" style="display:none;">
+        <div class="top-bar">
+            <button class="btn-exit" onclick="returnToMenu()">✕</button>
+            <div class="stats-text"><span id="count-display">0</span> Restantes</div>
+            <div id="mode-badge" class="mode-badge" style="background:#334155;">--</div>
         </div>
 
-        <label>Texto da Pergunta:</label>
-        <textarea id="qText" placeholder="Digite sua pergunta aqui..."></textarea>
+        <div id="feedback" class="feedback"></div>
 
-        <button class="btn-add" onclick="generateCode()">Gerar Código</button>
-
-        <div id="output-container">
-            <label style="margin-top:0">Copie e cole no <code>questions.js</code>:</label>
-            <div id="result-code"></div>
-            <button class="btn-copy" id="btnCopy" onclick="copyToClipboard()">Copiar</button>
+        <div id="empty-state" class="empty-state">
+            <h2 id="end-title">Parabéns! 🎉</h2>
+            <p id="end-msg">Sessão finalizada.</p>
+            <button onclick="returnToMenu()"
+                style="margin-top:20px; padding:10px 20px; background:#334155; color:white; border:none; border-radius:8px; cursor:pointer;">Voltar
+                ao Menu</button>
         </div>
 
-        <h2>📊 Status das Perguntas (Neste Dispositivo)</h2>
-        <div class="table-wrapper">
-            <table id="stats-table">
-                <thead>
-                    <tr>
-                        <th>Matéria</th>
-                        <th style="width: 40%;">Pergunta</th>
-                        <th>Nível</th>
-                        <th>Próxima Revisão</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
+        <div id="game-container">
+            <div id="card" class="card">Carregando...</div>
+        </div>
+
+        <div class="instruction">
+            <span style="color: #ef4444;">⬅ ERRADO</span>
+            <span style="color: #22c55e;">CERTO ➡️</span>
         </div>
     </div>
 
     <script>
-        // --- GERADOR DE CÓDIGO ---
-        function generateCode() {
-            const subject = document.getElementById('qSubject').value.trim() || "Geral";
-            const text = document.getElementById('qText').value.trim();
-            const answer = document.getElementById('qAnswer').value;
+        let sessionQueue = [];
+        let currentIndex = 0;
+        let currentMode = '';
+        let gameFailedId = null;
 
-            if (!text) { alert("Escreva a pergunta!"); return; }
+        const menuScreen = document.getElementById('menu-screen');
+        const gameInterface = document.getElementById('game-interface');
+        const card = document.getElementById('card');
+        const feedback = document.getElementById('feedback');
+        const container = document.getElementById('game-container');
+        const emptyState = document.getElementById('empty-state');
+        const countDisplay = document.getElementById('count-display');
+        const modeBadge = document.getElementById('mode-badge');
 
-            const uniqueId = Date.now();
-            const isTrue = answer === "true";
+        let startX = 0;
+        let currentX = 0;
+        let isDragging = false;
 
-            // Nova estrutura com o campo "subject"
-            const codeLine = `{ "id": ${uniqueId}, "subject": "${subject}", "q": "${text}", "a": ${isTrue} },`;
-
-            document.getElementById('result-code').innerText = codeLine;
-            document.getElementById('output-container').style.display = 'block';
-            document.getElementById('btnCopy').style.display = 'block';
+        function returnToMenu() {
+            gameInterface.style.display = 'none';
+            menuScreen.style.display = 'block';
+            resetCardVisuals();
         }
 
-        function copyToClipboard() {
-            const codeText = document.getElementById('result-code').innerText;
-            navigator.clipboard.writeText(codeText).then(() => {
-                const btn = document.getElementById('btnCopy');
-                btn.innerText = "Copiado! ✅";
-                setTimeout(() => btn.innerText = "Copiar", 2000);
-            });
-        }
-
-        // --- DASHBOARD / TABELA ---
-        function loadStats() {
-            const tableBody = document.querySelector('#stats-table tbody');
-
-            // Verifica se o arquivo questions.js foi carregado
-            if (typeof DB_QUESTIONS === 'undefined') {
-                tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#ef4444;">Erro: questions.js não encontrado. Verifique se o arquivo está na mesma pasta.</td></tr>';
+        function startMode(mode) {
+            if (typeof DB_QUESTIONS === 'undefined' || DB_QUESTIONS.length === 0) {
+                alert("Erro: Nenhuma pergunta carregada (questions.js).");
                 return;
             }
 
-            // Pega progresso do LocalStorage
-            const progress = JSON.parse(localStorage.getItem('swipeStudyProgress')) || {};
-            const now = Date.now();
+            currentMode = mode;
+            menuScreen.style.display = 'none';
+            gameInterface.style.display = 'flex';
+            emptyState.style.display = 'none';
+            container.style.display = 'block';
+            document.querySelector('.instruction').style.display = 'flex';
 
-            // Ordena: Primeiro os atrasados, depois os novos, depois os futuros
-            const sortedQuestions = [...DB_QUESTIONS].sort((a, b) => {
-                const pA = progress[a.id] ? progress[a.id].nextReview : 0;
-                const pB = progress[b.id] ? progress[b.id].nextReview : 0;
-
-                // Se nunca viu (0), joga pro meio. Se já viu, ordena por data.
-                // Logica simplificada: ordena por data de revisão crescente
-                return (pA || 0) - (pB || 0);
-            });
-
-            let html = '';
-
-            sortedQuestions.forEach(q => {
-                const userP = progress[q.id];
-                const subject = q.subject || "Geral"; // Fallback se não tiver matéria
-
-                let level = 0;
-                let dateStr = "Novo (Nunca visto)";
-                let badgeClass = "bg-new";
-
-                if (userP) {
-                    level = userP.level;
-                    const dateObj = new Date(userP.nextReview);
-
-                    // Formata data: DD/MM HH:mm
-                    dateStr = dateObj.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-
-                    if (userP.nextReview <= now) {
-                        dateStr += " (Disponível)";
-                        badgeClass = "bg-late"; // Vermelho, precisa revisar
-                    } else {
-                        badgeClass = "bg-ok"; // Verde, futuro
-                    }
-                }
-
-                html += `
-                    <tr>
-                        <td><span class="subject-tag">${subject}</span></td>
-                        <td style="color:#cbd5e1">${q.q}</td>
-                        <td>Lv. ${level}</td>
-                        <td><span class="badge ${badgeClass}">${dateStr}</span></td>
-                    </tr>
-                `;
-            });
-
-            tableBody.innerHTML = html;
+            if (mode === 'review') {
+                setupReviewMode();
+                modeBadge.innerText = "Revisão";
+                modeBadge.style.backgroundColor = "#3b82f6";
+            } else {
+                setupGameMode(null);
+                modeBadge.innerText = "Sobrevivência";
+                modeBadge.style.backgroundColor = "#f59e0b";
+            }
         }
 
-        // Carrega a tabela ao abrir
-        window.onload = loadStats;
-    </script>
+        function setupReviewMode() {
+            const progress = JSON.parse(localStorage.getItem('swipeStudyProgress')) || {};
+            const now = Date.now();
+            sessionQueue = DB_QUESTIONS.filter(q => {
+                const userP = progress[q.id];
+                if (!userP) return true;
+                return userP.nextReview <= now;
+            });
+            sessionQueue.sort(() => Math.random() - 0.5);
+            currentIndex = 0;
+            updateUI();
+        }
 
+        function setupGameMode(forcedId) {
+            let pool = [...DB_QUESTIONS];
+            let selected = [];
+            if (forcedId) {
+                const forcedQIndex = pool.findIndex(q => q.id === forcedId);
+                if (forcedQIndex > -1) {
+                    selected.push(pool[forcedQIndex]);
+                    pool.splice(forcedQIndex, 1);
+                }
+            }
+            pool.sort(() => Math.random() - 0.5);
+            const needed = 15 - selected.length;
+            const randomPick = pool.slice(0, needed);
+            selected = selected.concat(randomPick);
+            selected.sort(() => Math.random() - 0.5);
+            sessionQueue = selected;
+            currentIndex = 0;
+            updateUI();
+        }
+
+        function handleGameFailure(failedQ) {
+            card.classList.add('shake');
+            card.style.borderColor = "#ef4444";
+            card.style.backgroundColor = "rgba(239, 68, 68, 0.1)";
+            setTimeout(() => {
+                alert(`💥 VOCÊ PERDEU!\n\nVocê errou: "${failedQ.q}"\n\nReiniciando...`);
+                setupGameMode(failedQ.id);
+            }, 300);
+        }
+
+        function updateUI() {
+            if (currentIndex >= sessionQueue.length) {
+                finishSession();
+            } else {
+                countDisplay.innerText = sessionQueue.length - currentIndex;
+                resetCardVisuals();
+
+                // --- NOVA LOGICA DE RENDERIZAÇÃO DO CARD ---
+                const q = sessionQueue[currentIndex];
+                const subject = q.subject || "Geral"; // Pega a materia ou usa 'Geral'
+                let footerHtml = '';
+
+                // Só mostra estatísticas no modo revisão
+                if (currentMode === 'review') {
+                    const progress = JSON.parse(localStorage.getItem('swipeStudyProgress')) || {};
+                    const item = progress[q.id] || { level: 0 };
+                    const nextDays = Math.pow(2, item.level); // Proximo intervalo estimado
+
+                    footerHtml = `
+                        <div class="stats-box">
+                            <div class="stat-item">
+                                <span class="stat-label">Nível</span>
+                                <span class="stat-value">${item.level}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Intervalo</span>
+                                <span class="stat-value">${nextDays} dias</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Injeta HTML dentro do card
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="subject-tag">${subject}</span>
+                    </div>
+                    <div class="card-body">
+                        ${q.q}
+                    </div>
+                    <div class="card-footer">
+                        ${footerHtml}
+                    </div>
+                `;
+            }
+        }
+
+        function resetCardVisuals() {
+            card.style.transition = "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+            card.style.transform = `translateX(0px) rotate(0deg)`;
+            card.style.backgroundColor = "#1e293b";
+            card.style.borderColor = "#334155";
+            card.classList.remove('success-glow');
+            card.classList.remove('shake');
+            feedback.style.opacity = "0";
+        }
+
+        function finishSession() {
+            container.style.display = 'none';
+            emptyState.style.display = 'block';
+            document.querySelector('.instruction').style.display = 'none';
+            if (currentMode === 'game') {
+                document.getElementById('end-title').innerText = "VITORIA ÉPICA! 🏆";
+                document.getElementById('end-msg').innerText = "Você detonou as 15 questões!";
+                confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
+            } else {
+                document.getElementById('end-title').innerText = "Tudo pronto por hoje! 🎉";
+                document.getElementById('end-msg').innerText = "Revisão concluída.";
+            }
+        }
+
+        function saveProgressAnki(id, isCorrect) {
+            const progress = JSON.parse(localStorage.getItem('swipeStudyProgress')) || {};
+            const now = Date.now();
+            if (!progress[id]) progress[id] = { level: 0, nextReview: 0 };
+            let item = progress[id];
+            if (isCorrect) {
+                item.level += 1;
+                const daysToAdd = Math.pow(2, item.level - 1);
+                item.nextReview = now + (daysToAdd * 24 * 60 * 60 * 1000);
+            } else {
+                item.level = 0;
+                item.nextReview = now;
+            }
+            localStorage.setItem('swipeStudyProgress', JSON.stringify(progress));
+        }
+
+        // --- SWIPE LOGIC ---
+        card.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX));
+        card.addEventListener('mousedown', (e) => startDrag(e.clientX));
+        window.addEventListener('touchmove', (e) => doDrag(e.touches[0].clientX));
+        window.addEventListener('mousemove', (e) => doDrag(e.clientX));
+        window.addEventListener('touchend', endDrag);
+        window.addEventListener('mouseup', endDrag);
+
+        function startDrag(x) {
+            startX = x;
+            isDragging = true;
+            card.style.transition = "none";
+        }
+
+        function doDrag(x) {
+            if (!isDragging || currentIndex >= sessionQueue.length) return;
+            currentX = x - startX;
+            let rotate = currentX / 12;
+            card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+            if (currentX > 60) {
+                card.style.backgroundColor = "rgba(34, 197, 94, 0.2)";
+                feedback.innerText = "VERDADEIRO";
+                feedback.style.color = "#22c55e";
+                feedback.style.opacity = "0.8";
+            } else if (currentX < -60) {
+                card.style.backgroundColor = "rgba(239, 68, 68, 0.2)";
+                feedback.innerText = "FALSO";
+                feedback.style.color = "#ef4444";
+                feedback.style.opacity = "0.8";
+            } else {
+                feedback.style.opacity = "0";
+            }
+        }
+
+        function endDrag() {
+            if (!isDragging) return;
+            isDragging = false;
+            const threshold = 100;
+            const userChoice = currentX > threshold ? true : (currentX < -threshold ? false : null);
+
+            if (userChoice !== null) {
+                const currentQ = sessionQueue[currentIndex];
+                const isCorrect = userChoice === currentQ.a;
+
+                if (isCorrect) {
+                    if (currentMode === 'review') saveProgressAnki(currentQ.id, true);
+                    confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 }, colors: ['#22c55e', '#ffffff'] });
+                    card.classList.add('success-glow');
+                    card.style.transition = "transform 0.5s ease-in";
+                    card.style.transform = `translateX(${currentX * 5}px) translateY(-100px) rotate(${currentX / 2}deg)`;
+                    setTimeout(() => { currentIndex++; updateUI(); }, 500);
+                } else {
+                    if (currentMode === 'game') {
+                        handleGameFailure(currentQ);
+                    } else {
+                        saveProgressAnki(currentQ.id, false);
+                        card.style.transition = "transform 0.2s";
+                        card.style.transform = "translateX(0) scale(1.05)";
+                        card.style.borderColor = "#ef4444";
+                        setTimeout(() => {
+                            alert("ERROU! ❌");
+                            sessionQueue.push(sessionQueue[currentIndex]);
+                            sessionQueue.splice(currentIndex, 1);
+                            updateUI();
+                        }, 100);
+                    }
+                }
+            } else {
+                updateUI();
+            }
+            currentX = 0;
+        }
+    </script>
 </body>
 
 </html>

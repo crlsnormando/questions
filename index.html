@@ -1,138 +1,340 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Swipe Study Pro - TJ-AL</title>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Admin - Swipe Study</title>
+
+    <script src="questions.js"></script>
+
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; touch-action: none; }
-        #game-container { position: relative; width: 85vw; height: 55vh; max-width: 380px; }
-        .card { position: absolute; width: 100%; height: 100%; background: #1e293b; border: 3px solid #334155; border-radius: 24px; display: flex; align-items: center; justify-content: center; padding: 25px; text-align: center; font-size: 1.3rem; font-weight: 500; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); transition: transform 0.1s ease-out, background-color 0.3s; box-sizing: border-box; z-index: 10; }
-        .instruction { margin-top: 40px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem; display: flex; gap: 20px; }
-        .feedback { position: absolute; top: 10%; font-weight: 800; font-size: 2.5rem; opacity: 0; transition: 0.2s; z-index: 5; pointer-events: none; }
-        .success-glow { animation: glow 0.4s ease-out; }
-        @keyframes glow {
-            0% { box-shadow: 0 0 0px #2ecc71; }
-            50% { box-shadow: 0 0 40px #2ecc71; border-color: #2ecc71; }
-            100% { box-shadow: 0 0 0px #2ecc71; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid #334155;
+            margin-bottom: 40px;
+        }
+
+        h1,
+        h2 {
+            margin-top: 0;
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        h2 {
+            border-top: 1px solid #334155;
+            padding-top: 20px;
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: #94a3b8;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #94a3b8;
+        }
+
+        textarea,
+        input,
+        select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        .btn-add {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+
+        .btn-add:hover {
+            background: #0ea5e9;
+        }
+
+        .btn-copy {
+            background: #22c55e;
+            color: white;
+            display: none;
+            margin-top: 10px;
+        }
+
+        #output-container {
+            margin-top: 30px;
+            background: #0b1120;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            border: 1px dashed #334155;
+        }
+
+        #result-code {
+            font-family: 'Courier New', monospace;
+            color: #4ade80;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        /* ESTILOS DA TABELA */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        tr:hover {
+            background: #263346;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .bg-new {
+            background: #475569;
+            color: white;
+        }
+
+        .bg-ok {
+            background: #059669;
+            color: white;
+        }
+
+        /* Verde */
+        .bg-late {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* Vermelho */
+
+        .subject-tag {
+            color: #38bdf8;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
         }
     </style>
 </head>
+
 <body>
 
-    <div id="feedback" class="feedback"></div>
-    
-    <div id="game-container">
-        <div id="card" class="card">Carregando questão...</div>
-    </div>
+    <div class="container">
+        <h1>Criador de Perguntas</h1>
 
-    <div class="instruction">
-        <span style="color: #ef4444;">⬅ ERRADO</span>
-        <span style="color: #22c55e;">CERTO ➡️</span>
+        <div class="row">
+            <div class="col" style="flex: 2;">
+                <label>Matéria / Assunto:</label>
+                <input type="text" id="qSubject" placeholder="Ex: Direito Administrativo">
+            </div>
+            <div class="col">
+                <label>Resposta:</label>
+                <select id="qAnswer">
+                    <option value="true">Verdadeiro</option>
+                    <option value="false">Falso</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Texto da Pergunta:</label>
+        <textarea id="qText" placeholder="Digite sua pergunta aqui..."></textarea>
+
+        <button class="btn-add" onclick="generateCode()">Gerar Código</button>
+
+        <div id="output-container">
+            <label style="margin-top:0">Copie e cole no <code>questions.js</code>:</label>
+            <div id="result-code"></div>
+            <button class="btn-copy" id="btnCopy" onclick="copyToClipboard()">Copiar</button>
+        </div>
+
+        <h2>📊 Status das Perguntas (Neste Dispositivo)</h2>
+        <div class="table-wrapper">
+            <table id="stats-table">
+                <thead>
+                    <tr>
+                        <th>Matéria</th>
+                        <th style="width: 40%;">Pergunta</th>
+                        <th>Nível</th>
+                        <th>Próxima Revisão</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <script>
-        const questions = [
-            { q: "O Princípio da Eficiência exige o melhor desempenho para alcançar os melhores resultados.", a: true },
-            { q: "A Administração Pública pode agir sem previsão legal, desde que seja para o bem comum.", a: false },
-            { q: "O Princípio da Impessoalidade veda que o agente público use sua imagem em publicidade oficial.", a: true },
-            { q: "O Princípio da Publicidade é absoluto e nenhum documento pode ser sigiloso.", a: false },
-            { q: "A Eficiência é um princípio que foca no binômio: qualidade do serviço e baixo custo.", a: true }
-        ];
+        // --- GERADOR DE CÓDIGO ---
+        function generateCode() {
+            const subject = document.getElementById('qSubject').value.trim() || "Geral";
+            const text = document.getElementById('qText').value.trim();
+            const answer = document.getElementById('qAnswer').value;
 
-        let currentIndex = 0;
-        const card = document.getElementById('card');
-        const feedback = document.getElementById('feedback');
-        
-        let startX = 0;
-        let currentX = 0;
-        let isDragging = false;
+            if (!text) { alert("Escreva a pergunta!"); return; }
 
-        function updateCard() {
-            card.style.transition = "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
-            card.style.transform = `translateX(0px) rotate(0deg)`;
-            card.style.backgroundColor = "#1e293b";
-            card.style.borderColor = "#334155";
-            card.classList.remove('success-glow');
-            card.innerText = questions[currentIndex].q;
-            feedback.style.opacity = "0";
+            const uniqueId = Date.now();
+            const isTrue = answer === "true";
+
+            // Nova estrutura com o campo "subject"
+            const codeLine = `{ "id": ${uniqueId}, "subject": "${subject}", "q": "${text}", "a": ${isTrue} },`;
+
+            document.getElementById('result-code').innerText = codeLine;
+            document.getElementById('output-container').style.display = 'block';
+            document.getElementById('btnCopy').style.display = 'block';
         }
 
-        card.addEventListener('touchstart', (e) => startDrag(e.touches[0].clientX));
-        card.addEventListener('mousedown', (e) => startDrag(e.clientX));
-        window.addEventListener('touchmove', (e) => doDrag(e.touches[0].clientX));
-        window.addEventListener('mousemove', (e) => doDrag(e.clientX));
-        window.addEventListener('touchend', endDrag);
-        window.addEventListener('mouseup', endDrag);
-
-        function startDrag(x) {
-            startX = x;
-            isDragging = true;
-            card.style.transition = "none";
+        function copyToClipboard() {
+            const codeText = document.getElementById('result-code').innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const btn = document.getElementById('btnCopy');
+                btn.innerText = "Copiado! ✅";
+                setTimeout(() => btn.innerText = "Copiar", 2000);
+            });
         }
 
-        function doDrag(x) {
-            if (!isDragging) return;
-            currentX = x - startX;
-            let rotate = currentX / 12;
-            card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+        // --- DASHBOARD / TABELA ---
+        function loadStats() {
+            const tableBody = document.querySelector('#stats-table tbody');
 
-            if (currentX > 60) {
-                card.style.backgroundColor = "rgba(34, 197, 94, 0.2)";
-                feedback.innerText = "✓";
-                feedback.style.color = "#22c55e";
-                feedback.style.opacity = "0.8";
-            } else if (currentX < -60) {
-                card.style.backgroundColor = "rgba(239, 68, 68, 0.2)";
-                feedback.innerText = "✕";
-                feedback.style.color = "#ef4444";
-                feedback.style.opacity = "0.8";
+            // Verifica se o arquivo questions.js foi carregado
+            if (typeof DB_QUESTIONS === 'undefined') {
+                tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#ef4444;">Erro: questions.js não encontrado. Verifique se o arquivo está na mesma pasta.</td></tr>';
+                return;
             }
-        }
 
-        function endDrag() {
-            if (!isDragging) return;
-            isDragging = false;
-            
-            const threshold = 100;
-            const userChoice = currentX > threshold ? true : (currentX < -threshold ? false : null);
+            // Pega progresso do LocalStorage
+            const progress = JSON.parse(localStorage.getItem('swipeStudyProgress')) || {};
+            const now = Date.now();
 
-            if (userChoice !== null) {
-                if (userChoice === questions[currentIndex].a) {
-                    // EFEITO DE ACERTO
-                    confetti({
-                        particleCount: 100,
-                        spread: 70,
-                        origin: { y: 0.6 },
-                        colors: ['#22c55e', '#ffffff']
-                    });
-                    
-                    card.classList.add('success-glow');
-                    card.style.transition = "transform 0.5s ease-in";
-                    card.style.transform = `translateX(${currentX * 5}px) translateY(-100px) rotate(${currentX / 2}deg)`;
-                    
-                    setTimeout(() => {
-                        currentIndex = (currentIndex + 1) % questions.length;
-                        updateCard();
-                    }, 500);
-                } else {
-                    // ERRO
-                    card.style.transition = "transform 0.2s";
-                    card.style.transform = "translateX(0) scale(1.05)";
-                    card.style.borderColor = "#ef4444";
-                    setTimeout(() => {
-                        alert("ERROU! ❌\nLeia a questão e tente novamente.");
-                        updateCard();
-                    }, 100);
+            // Ordena: Primeiro os atrasados, depois os novos, depois os futuros
+            const sortedQuestions = [...DB_QUESTIONS].sort((a, b) => {
+                const pA = progress[a.id] ? progress[a.id].nextReview : 0;
+                const pB = progress[b.id] ? progress[b.id].nextReview : 0;
+
+                // Se nunca viu (0), joga pro meio. Se já viu, ordena por data.
+                // Logica simplificada: ordena por data de revisão crescente
+                return (pA || 0) - (pB || 0);
+            });
+
+            let html = '';
+
+            sortedQuestions.forEach(q => {
+                const userP = progress[q.id];
+                const subject = q.subject || "Geral"; // Fallback se não tiver matéria
+
+                let level = 0;
+                let dateStr = "Novo (Nunca visto)";
+                let badgeClass = "bg-new";
+
+                if (userP) {
+                    level = userP.level;
+                    const dateObj = new Date(userP.nextReview);
+
+                    // Formata data: DD/MM HH:mm
+                    dateStr = dateObj.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+                    if (userP.nextReview <= now) {
+                        dateStr += " (Disponível)";
+                        badgeClass = "bg-late"; // Vermelho, precisa revisar
+                    } else {
+                        badgeClass = "bg-ok"; // Verde, futuro
+                    }
                 }
-            } else {
-                updateCard();
-            }
-            currentX = 0;
+
+                html += `
+                    <tr>
+                        <td><span class="subject-tag">${subject}</span></td>
+                        <td style="color:#cbd5e1">${q.q}</td>
+                        <td>Lv. ${level}</td>
+                        <td><span class="badge ${badgeClass}">${dateStr}</span></td>
+                    </tr>
+                `;
+            });
+
+            tableBody.innerHTML = html;
         }
 
-        updateCard();
+        // Carrega a tabela ao abrir
+        window.onload = loadStats;
     </script>
+
 </body>
+
 </html>
